@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時事問題クイズアプリ 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* ホーム画面 */
+        .home-screen {
+            text-align: center;
+        }
+
+        .stats {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .stats p {
+            margin: 10px 0;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .badge-display {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .badge-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .badge-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .badge-gold {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .badge-silver {
+            background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+            box-shadow: 0 4px 15px rgba(192, 192, 192, 0.5);
+        }
+
+        .badge-bronze {
+            background: linear-gradient(135deg, #CD7F32, #B87333);
+            box-shadow: 0 4px 15px rgba(205, 127, 50, 0.5);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+        }
+
+        /* クイズ画面 */
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            font-size: 1.1em;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            width: 100%;
+            font-weight: normal;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-btn.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+            animation: shake 0.5s ease;
+        }
+
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* 結果画面 */
+        .result-screen {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 3em;
+            color: #667eea;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .percentage-display {
+            font-size: 2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .certificate {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .certificate h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .certificate-badge {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            margin: 20px auto;
+            animation: badgeAppear 0.8s ease;
+        }
+
+        @keyframes badgeAppear {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(180deg);
+            }
+            100% {
+                transform: scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        .message {
+            font-size: 1.2em;
+            color: #333;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .wrong-questions {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .wrong-questions h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .wrong-questions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .wrong-questions li {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            color: #333;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+
+            .option-btn {
+                padding: 15px;
+                font-size: 1em;
+            }
+
+            button {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+
+            .score-display {
+                font-size: 2em;
+            }
+
+            .percentage-display {
+                font-size: 1.5em;
+            }
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+        }
+
+        /* オープニング演出 */
+        .opening-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffd93d 25%, #6bcf7f 50%, #4d96ff 75%, #b565d8 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .opening-screen.fade-out {
+            animation: fadeOut 1s ease-out forwards;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .opening-content {
+            max-width: 800px;
+        }
+
+        .opening-year {
+            font-size: 6em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: scaleIn 1s ease-out;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .opening-greeting {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            animation: slideInFromTop 1s ease-out 0.5s both;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideInFromTop {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .opening-message {
+            font-size: 1.5em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease-out 1.5s both;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .opening-decoration {
+            font-size: 3em;
+            margin: 20px 0;
+            animation: bounce 2s ease-in-out 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .sparkles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            animation: sparkle 3s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .opening-year {
+                font-size: 4em;
+            }
+
+            .opening-greeting {
+                font-size: 1.8em;
+            }
+
+            .opening-message {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- オープニング演出 -->
+    <div id="openingScreen" class="opening-screen">
+        <div class="sparkles" id="sparklesContainer"></div>
+        <div class="opening-content">
+            <div class="opening-year">2026</div>
+            <div class="opening-greeting">🎍 明けましておめでとうございます 🎍</div>
+            <div class="opening-message">
+                2025年の時事を振り返り<br>
+                新しい年の知識を身につけましょう
+            </div>
+            <div class="opening-decoration">✨🎊🎉🎊✨</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- ホーム画面 -->
+        <div id="homeScreen" class="screen active">
+            <h1>📚 時事問題クイズ 2025</h1>
+            <div class="stats" id="statsDisplay">
+                <p>全40問の時事問題に挑戦しよう！</p>
+                <p id="wrongQuestionsCount"></p>
+            </div>
+            <div class="badge-display" id="badgeDisplay"></div>
+            <button onclick="startQuiz()">クイズを開始</button>
+            <button class="danger" onclick="resetProgress()">学習データをリセット</button>
+        </div>
+
+        <!-- クイズ画面 -->
+        <div id="quizScreen" class="screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-number" id="questionNumber"></div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="feedback" id="feedback" style="display: none;"></div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">次の問題へ</button>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="resultScreen" class="screen">
+            <h1>🎉 クイズ完了！</h1>
+            <div class="score-display" id="scoreDisplay"></div>
+            <div class="percentage-display" id="percentageDisplay"></div>
+            <div id="certificateContainer"></div>
+            <div class="wrong-questions" id="wrongQuestionsDisplay" style="display: none;"></div>
+            <button onclick="startQuiz()">もう一度挑戦</button>
+            <button class="secondary" onclick="goHome()">ホームに戻る</button>
+        </div>
+    </div>
+
+    <script>
+        // 問題データ
+        const questions = [
+  {
+    "question": "いわゆる「2025年問題」ではないものを選びなさい。",
+    "correct": "交通が発達し、地方と都市の差が縮まる。",
+    "options": [
+      "交通が発達し、地方と都市の差が縮まる。",
+      "団塊世代が75歳以上になり、高齢者が急増する。",
+      "医療費・介護費が増大する。",
+      "労働力が減り、経済成長が鈍化する。"
+    ]
+  },
+  {
+    "question": "2025年に大阪で開催され、国内外から多くの注目を集めた一大イベントはどれですか。",
+    "correct": "大阪・関西万博",
+    "options": [
+      "大阪・関西万博",
+      "東京オリンピック・パラリンピック",
+      "大阪・関西版博",
+      "世界陸上"
+    ]
+  },
+  {
+    "question": "2025年に大阪で開催された大阪・関西万博のテーマとして正しいものはどれですか。",
+    "correct": "いのち輝く未来社会のデザイン",
+    "options": [
+      "いのち輝く未来社会のデザイン",
+      "自然の叡智",
+      "人類の進歩と調和",
+      "人間・居住・環境と科学技術"
+    ]
+  },
+  {
+    "question": "2025年の世界陸上はどこで行われましたか。",
+    "correct": "東京",
+    "options": [
+      "東京",
+      "ドーハ",
+      "シドニー",
+      "ベルリン"
+    ]
+  },
+  {
+    "question": "2025年、アフリカ大陸で初開催となるG20サミットの開催都市として正しいものはどれですか。",
+    "correct": "ヨハネスブルク（南アフリカ）",
+    "options": [
+      "ヨハネスブルク（南アフリカ）",
+      "ナイロビ（ケニア）",
+      "ラゴス（ナイジェリア）",
+      "アジスアベバ（エチオピア）"
+    ]
+  },
+  {
+    "question": "2025年2月にパリでAIアクションサミットが開かれました。AIとは何ですか。",
+    "correct": "人工知能",
+    "options": [
+      "人工知能",
+      "情報技術",
+      "情報通信技術",
+      "ソーシャルネットワーク"
+    ]
+  },
+  {
+    "question": "2025年6月2日、ウクライナとロシアの停戦直接交渉が行われたトルコの都市はどこですか。",
+    "correct": "イスタンブール",
+    "options": [
+      "イスタンブール",
+      "ローマ",
+      "アテネ",
+      "キーヴ"
+    ]
+  },
+  {
+    "question": "2025年1月6日に、ブリックス（BRICS）に新しく加盟した国はどこですか。",
+    "correct": "インドネシア",
+    "options": [
+      "インドネシア",
+      "アルゼンチン",
+      "南アフリカ",
+      "インド"
+    ]
+  },
+  {
+    "question": "2025年6月にカナダで、フランス・アメリカ・イギリス・ドイツ・日本・イタリア・カナダの７か国並びに欧州理事会議長及び欧州会委員会長が参加する国際会議が行われました。この会議を何といいますか。",
+    "correct": "G７サミット",
+    "options": [
+      "G７サミット",
+      "G8サミット",
+      "NATO",
+      "ASEAN"
+    ]
+  },
+  {
+    "question": "2025年1月、アメリカ合衆国で第47代大統領に就任し、「アメリカ・ファースト」を掲げた人物は誰ですか。",
+    "correct": "ドナルド・トランプ",
+    "options": [
+      "ドナルド・トランプ",
+      "ジョー・バイデン",
+      "バラク・オバマ",
+      "ヒラリー・クリントン"
+    ]
+  },
+  {
+    "question": "2025年6月の選挙で選ばれた韓国の大統領はだれですか。",
+    "correct": "イ　ジェミョン",
+    "options": [
+      "イ　ジェミョン",
+      "ユン　ソニョル",
+      "ムン　ジェイン",
+      "パク　クネ"
+    ]
+  },
+  {
+    "question": "2025年5月、ドイツで新首相が選出されました。それは、誰でしょうか。",
+    "correct": "フリードリヒ・メルツ",
+    "options": [
+      "フリードリヒ・メルツ",
+      "フリード・メルツ",
+      "フリードリヒ・メルケル",
+      "フルードリヒ・メル"
+    ]
+  },
+  {
+    "question": "2025年3月、カナダで新首相が選ばれました。それは誰でしょうか。",
+    "correct": "マーク・カーニー",
+    "options": [
+      "マーク・カーニー",
+      "マーカ・カーニー",
+      "ジョー・クラーク",
+      "ピエール・トルドー"
+    ]
+  },
+  {
+    "question": "2025年現在、中国の最高責任者は誰ですか。",
+    "correct": "習近平",
+    "options": [
+      "習近平",
+      "頼清徳",
+      "毛沢東",
+      "蒋介石"
+    ]
+  },
+  {
+    "question": "2025年現在、イスラエルの首相は誰ですか。",
+    "correct": "ネタニヤフ",
+    "options": [
+      "ネタニヤフ",
+      "プーチン",
+      "ゼレンスキー",
+      "ドナルド・トランプ"
+    ]
+  },
+  {
+    "question": "2025年、新しいローマ教皇レオ14世が誕生しました。この人の出身国を答えなさい。",
+    "correct": "アメリカ",
+    "options": [
+      "アメリカ",
+      "インド",
+      "ドイツ",
+      "フランス"
+    ]
+  },
+  {
+    "question": "2025年、自民党初の女性総裁が誕生しました。この女性の名前を選びなさい。",
+    "correct": "高市早苗",
+    "options": [
+      "高市早苗",
+      "高一早苗",
+      "高市佐苗",
+      "高一沙奈枝"
+    ]
+  },
+  {
+    "question": "2025年度、10月に自民党と連立を解消を宣言した政党は何ですか。",
+    "correct": "公明党",
+    "options": [
+      "公明党",
+      "社会党",
+      "立憲民主党",
+      "国民民主党"
+    ]
+  },
+  {
+    "question": "2025年の参議院選挙に関連して、正しい記述を選びなさい。",
+    "correct": "若年層における投票率が前回より上がった。",
+    "options": [
+      "若年層における投票率が前回より上がった。",
+      "投票率は過去最高を記録した。",
+      "衆議院選挙と同時に行われた。",
+      "自民党が圧勝した。"
+    ]
+  },
+  {
+    "question": "2025年2月、北極や南極の（　　　　）が観測史上最小値を記録しました。（　　　）に入ることばを答えなさい。",
+    "correct": "海氷域面積",
+    "options": [
+      "海氷域面積",
+      "オゾンホール",
+      "空気中の二酸化炭素の割合",
+      "6月下旬の日照時間"
+    ]
+  },
+  {
+    "question": "2025年、欧州中央銀行は2029年半ばまでにデジタル通貨を発行することを発表しました。この通貨の名前を選びなさい。",
+    "correct": "デジタルユーロ",
+    "options": [
+      "デジタルユーロ",
+      "デジタルポンド",
+      "デジタルドル",
+      "デジタルルピー"
+    ]
+  },
+  {
+    "question": "2025年3月から新たにマイナンバーカードと一体化した運用が開始されたものは何ですか。",
+    "correct": "運転免許証",
+    "options": [
+      "運転免許証",
+      "住民票",
+      "携帯電話番号",
+      "戸籍謄本"
+    ]
+  },
+  {
+    "question": "2025年現在、日本のエネルギー政策は脱炭素を進めることを重視しています。次の中で脱炭素とは言えないないものはどれですか。",
+    "correct": "火力発電",
+    "options": [
+      "火力発電",
+      "太陽光発電",
+      "地熱発電",
+      "洋上風力発電"
+    ]
+  },
+  {
+    "question": "2025年度のノーベル化学賞を受賞したのは誰でしょうか。",
+    "correct": "北川進",
+    "options": [
+      "北川進",
+      "北川歩",
+      "南川進",
+      "南川歩"
+    ]
+  },
+  {
+    "question": "2025年度ノーベル生理学・医学賞を受賞したのは誰でしょうか。",
+    "correct": "坂口志文",
+    "options": [
+      "坂口志文",
+      "坂口志門",
+      "小坂志文",
+      "小坂志門"
+    ]
+  },
+  {
+    "question": "2025年度、ユネスコの「世界の記録」として新たに登録された日本のものは何でしょうか。",
+    "correct": "増上寺の三種の仏教聖典叢書",
+    "options": [
+      "増上寺の三種の仏教聖典叢書",
+      "朝鮮通信使に関する記録",
+      "御堂関白記",
+      "山本作兵衛コレクション"
+    ]
+  },
+  {
+    "question": "2025年7月30日にM8.8の大地震がおこりました。次の中で、この地震の震源地に最も近いのはどれですか。",
+    "correct": "カムチャツカ半島",
+    "options": [
+      "カムチャツカ半島",
+      "サハリン",
+      "択捉島",
+      "小笠原諸島"
+    ]
+  },
+  {
+    "question": "2025年8月5日に41.8℃を記録したのはどこですか。",
+    "correct": "群馬県伊勢崎市",
+    "options": [
+      "群馬県伊勢崎市",
+      "静岡県浜松市",
+      "埼玉県熊谷市",
+      "岐阜県美濃市"
+    ]
+  },
+  {
+    "question": "2025年1月にアメリカで大規模な山火事が発生しました。この時に大きな被害が出たのは、次のうちのどこですか。",
+    "correct": "ロサンゼルス",
+    "options": [
+      "ロサンゼルス",
+      "シアトル",
+      "ワシントン",
+      "フロリダ"
+    ]
+  },
+  {
+    "question": "イスラエル軍が2023年から2025年でも攻撃を続けている、パレスチナの人々が多く住んでいるのはどこですか。",
+    "correct": "ガザ",
+    "options": [
+      "ガザ",
+      "ソマリア",
+      "南スーダン",
+      "チベット"
+    ]
+  },
+  {
+    "question": "ロシアが2022年から軍事侵攻している国はどこですか。",
+    "correct": "ウクライナ",
+    "options": [
+      "ウクライナ",
+      "イラン",
+      "中国",
+      "ポーランド"
+    ]
+  },
+  {
+    "question": "企業や個人のインターネットサーバーに不正なアクセスをして、情報を盗んだりサーバーを使えなくしたりすることを何といいますか。",
+    "correct": "サイバー攻撃",
+    "options": [
+      "サイバー攻撃",
+      "環境アセスメント",
+      "デジタルディバイド",
+      "ソフトウェア"
+    ]
+  },
+  {
+    "question": "SDGsとは，日本語で「( A )可能な( B )目標」という意味です。\n空らん( A )( B )に入る語句の組み合わせとして、正しいものを選びなさい。",
+    "correct": "A：持続　B：開発",
+    "options": [
+      "A：持続　B：開発",
+      "A:持続　B：独自",
+      "A：発展　B：開発",
+      "A：発展　B：独自"
+    ]
+  },
+  {
+    "question": "「令和の米騒動」によって米の価格が高騰しました。今年、米の価格を抑えるために、何を放出しましたか。",
+    "correct": "備蓄米",
+    "options": [
+      "備蓄米",
+      "貯蓄米",
+      "積立米",
+      "年貢米"
+    ]
+  },
+  {
+    "question": "当初は2027年に開業予定だったものの、2035年以降に延期になった路線は、次のどれですか。",
+    "correct": "東京と名古屋を結ぶリニア中央新幹線",
+    "options": [
+      "東京と名古屋を結ぶリニア中央新幹線",
+      "東京と大阪・博多を結ぶリニア中央新幹線",
+      "東京と札幌を結ぶ北海道新幹線",
+      "東京と旭川を結ぶ北海道新幹線"
+    ]
+  },
+  {
+    "question": "2025年の10年前の2015年に採択され、2016年に発効した、2020年以降の気候変動問題に関する国際的な枠組みを何といいますか。",
+    "correct": "パリ協定",
+    "options": [
+      "パリ協定",
+      "京都議定書",
+      "ストックホルム条約",
+      "リオ協定"
+    ]
+  },
+  {
+    "question": "2025年の10年前の2015年3月、北陸新幹線の一部区間が開業しました。この時の区間は、東京からどこまでだったでしょうか。",
+    "correct": "金沢",
+    "options": [
+      "金沢",
+      "敦賀",
+      "小浜",
+      "長野"
+    ]
+  },
+  {
+    "question": "2025年の30年前の1995年3月20日に東京でおこった化学テロ事件は、次のどれですか。",
+    "correct": "地下鉄サリン事件",
+    "options": [
+      "地下鉄サリン事件",
+      "生麦事件",
+      "二・二六事件",
+      "三億円事件"
+    ]
+  },
+  {
+    "question": "2026年の50年前の1976年に発覚した汚職事件を何といいますか。",
+    "correct": "ロッキード事件",
+    "options": [
+      "ロッキード事件",
+      "大津事件",
+      "五・一五事件",
+      "地下鉄サリン事件"
+    ]
+  },
+  {
+    "question": "2026年の150年前、1876年7月に北海道に来日した。「少年よ大志を抱け」という名言を残した、札幌農学校の初代教頭に就任したのは、誰でしょうか。",
+    "correct": "クラーク",
+    "options": [
+      "クラーク",
+      "モース",
+      "フェノロサ",
+      "ル・コルビュジエ"
+    ]
+  }
+];
+
+        // グローバル変数
+        let currentQuestionIndex = 0;
+        let quizQuestions = [];
+        let currentSessionCorrect = 0;
+        let currentSessionTotal = 0;
+        let currentSessionWrong = [];
+
+        // localStorage管理
+        function loadProgress() {
+            const data = localStorage.getItem('quizAppData');
+            return data ? JSON.parse(data) : {
+                wrongQuestions: [],
+                completedSessions: []
+            };
+        }
+
+        function saveProgress(data) {
+            localStorage.setItem('quizAppData', JSON.stringify(data));
+        }
+
+        function resetProgress() {
+            if (confirm('学習データをすべてリセットしますか？')) {
+                localStorage.removeItem('quizAppData');
+                updateHomeScreen();
+                alert('学習データをリセットしました。');
+            }
+        }
+
+        // 配列をシャッフル
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // バッジ判定
+        function getBadge(percentage) {
+            if (percentage >= 95) return { name: '金バッジ', color: 'badge-gold', emoji: '🥇', level: 'gold' };
+            if (percentage >= 85) return { name: '銀バッジ', color: 'badge-silver', emoji: '🥈', level: 'silver' };
+            if (percentage >= 75) return { name: 'ブロンズバッジ', color: 'badge-bronze', emoji: '🥉', level: 'bronze' };
+            return null;
+        }
+
+        // ホーム画面更新
+        function updateHomeScreen() {
+            const progress = loadProgress();
+            const wrongCount = progress.wrongQuestions.length;
+            
+            if (wrongCount > 0) {
+                document.getElementById('wrongQuestionsCount').textContent = 
+                    `間違えた問題: ${wrongCount}問（次回は${wrongCount}問のみ出題されます）`;
+            } else {
+                document.getElementById('wrongQuestionsCount').textContent = 
+                    '全問正解を目指して頑張りましょう！';
+            }
+
+            // バッジ表示
+            const badgeDisplay = document.getElementById('badgeDisplay');
+            badgeDisplay.innerHTML = '';
+            
+            if (progress.completedSessions.length > 0) {
+                const uniqueBadges = new Set();
+                progress.completedSessions.forEach(session => {
+                    if (session.badge) {
+                        uniqueBadges.add(session.badge);
+                    }
+                });
+
+                if (uniqueBadges.size > 0) {
+                    uniqueBadges.forEach(badgeLevel => {
+                        const badge = getBadge(badgeLevel === 'gold' ? 95 : badgeLevel === 'silver' ? 85 : 75);
+                        if (badge) {
+                            const badgeItem = document.createElement('div');
+                            badgeItem.className = 'badge-item';
+                            badgeItem.innerHTML = `
+                                <div class="badge-icon ${badge.color}">${badge.emoji}</div>
+                                <small>${badge.name}獲得済み</small>
+                            `;
+                            badgeDisplay.appendChild(badgeItem);
+                        }
+                    });
+                }
+            }
+        }
+
+        // クイズ開始
+        function startQuiz() {
+            const progress = loadProgress();
+            currentSessionCorrect = 0;
+            currentSessionTotal = 0;
+            currentSessionWrong = [];
+
+            // 出題する問題を決定
+            if (progress.wrongQuestions.length > 0) {
+                // 間違えた問題のみ
+                quizQuestions = progress.wrongQuestions.map(index => ({
+                    ...questions[index],
+                    originalIndex: index
+                }));
+            } else {
+                // 全問題
+                quizQuestions = questions.map((q, index) => ({
+                    ...q,
+                    originalIndex: index
+                }));
+            }
+
+            // シャッフル
+            quizQuestions = shuffleArray(quizQuestions);
+            currentQuestionIndex = 0;
+
+            showScreen('quizScreen');
+            displayQuestion();
+        }
+
+        // 問題表示
+        function displayQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const question = quizQuestions[currentQuestionIndex];
+            const progress = (currentQuestionIndex / quizQuestions.length) * 100;
+
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('questionNumber').textContent = 
+                `問題 ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+
+            // 選択肢をシャッフル
+            const shuffledOptions = shuffleArray(question.options);
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option, question.correct, question.originalIndex);
+                optionsContainer.appendChild(button);
+            });
+
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        // 回答チェック
+        function checkAnswer(selected, correct, originalIndex) {
+            currentSessionTotal++;
+            const isCorrect = selected === correct;
+            const optionButtons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+
+            // ボタンを無効化
+            optionButtons.forEach(btn => {
+                btn.classList.add('disabled');
+                if (btn.textContent === correct) {
+                    btn.classList.add('correct');
+                }
+                if (btn.textContent === selected && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                currentSessionCorrect++;
+                feedback.className = 'feedback correct';
+                feedback.textContent = '✓ 正解です！';
+                
+                // 正解した問題をwrongQuestionsから削除
+                const progress = loadProgress();
+                progress.wrongQuestions = progress.wrongQuestions.filter(idx => idx !== originalIndex);
+                saveProgress(progress);
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = `✗ 不正解です。正解は「${correct}」です。`;
+                
+                // 間違えた問題を記録
+                const progress = loadProgress();
+                if (!progress.wrongQuestions.includes(originalIndex)) {
+                    progress.wrongQuestions.push(originalIndex);
+                }
+                if (!currentSessionWrong.includes(originalIndex)) {
+                    currentSessionWrong.push(originalIndex);
+                }
+                saveProgress(progress);
+            }
+
+            feedback.style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        // 次の問題へ
+        function nextQuestion() {
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        // 結果表示
+        function showResults() {
+            const percentage = Math.round((currentSessionCorrect / currentSessionTotal) * 100);
+            const badge = getBadge(percentage);
+
+            document.getElementById('scoreDisplay').textContent = 
+                `${currentSessionCorrect} / ${currentSessionTotal}`;
+            document.getElementById('percentageDisplay').textContent = 
+                `正答率: ${percentage}%`;
+
+            // 修了証表示
+            const certificateContainer = document.getElementById('certificateContainer');
+            if (badge) {
+                certificateContainer.innerHTML = `
+                    <div class="certificate">
+                        <h2>🎓 修了証</h2>
+                        <div class="certificate-badge ${badge.color}">${badge.emoji}</div>
+                        <p class="message">
+                            <strong>${badge.name}を獲得しました！</strong><br>
+                            正答率 ${percentage}% で見事クリア！<br>
+                            ${new Date().toLocaleDateString('ja-JP')}
+                        </p>
+                    </div>
+                `;
+
+                // セッション記録を保存
+                const progress = loadProgress();
+                progress.completedSessions.push({
+                    date: new Date().toISOString(),
+                    score: currentSessionCorrect,
+                    total: currentSessionTotal,
+                    percentage: percentage,
+                    badge: badge.level
+                });
+                saveProgress(progress);
+            } else {
+                certificateContainer.innerHTML = `
+                    <div class="message">
+                        もう少し頑張りましょう！<br>
+                        75%以上でバッジを獲得できます。
+                    </div>
+                `;
+            }
+
+            // 間違えた問題の表示
+            if (currentSessionWrong.length > 0) {
+                const wrongDisplay = document.getElementById('wrongQuestionsDisplay');
+                wrongDisplay.style.display = 'block';
+                wrongDisplay.innerHTML = `
+                    <h3>📝 間違えた問題</h3>
+                    <ul>
+                        ${currentSessionWrong.map(idx => 
+                            `<li>${questions[idx].question.substring(0, 50)}...</li>`
+                        ).join('')}
+                    </ul>
+                    <p>次回のクイズでは、間違えた問題が優先的に出題されます。</p>
+                `;
+            } else {
+                document.getElementById('wrongQuestionsDisplay').style.display = 'none';
+            }
+
+            showScreen('resultScreen');
+        }
+
+        // 画面切り替え
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // ホームに戻る
+        function goHome() {
+            updateHomeScreen();
+            showScreen('homeScreen');
+        }
+
+        // オープニング演出
+        function initOpening() {
+            const openingScreen = document.getElementById('openingScreen');
+            const sparklesContainer = document.getElementById('sparklesContainer');
+            
+            // キラキラエフェクトを生成
+            for (let i = 0; i < 50; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 3 + 's';
+                sparklesContainer.appendChild(sparkle);
+            }
+            
+            // 10秒後にフェードアウト
+            setTimeout(() => {
+                openingScreen.classList.add('fade-out');
+                setTimeout(() => {
+                    openingScreen.style.display = 'none';
+                }, 1000);
+            }, 10000);
+        }
+
+        // 初期化
+        initOpening();
+        updateHomeScreen();
+    </script>
+</body>
+</html>
